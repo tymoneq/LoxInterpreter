@@ -4,10 +4,10 @@ class Token
 {
     private readonly TokenType _type;
     private readonly string _lexeme;
-    private readonly Object _literal;
+    private readonly Object? _literal;
     private readonly int _line;
 
-    public Token(TokenType type, string lexeme, Object literal, int line)
+    public Token(TokenType type, string lexeme, Object? literal, int line)
     {
         _type = type;
         _lexeme = lexeme;

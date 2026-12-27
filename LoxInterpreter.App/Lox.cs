@@ -1,5 +1,4 @@
-﻿using System.Runtime.InteropServices;
-using System.Text;
+﻿using System.Text;
 
 namespace LoxInterpreter.App;
 
@@ -9,12 +8,12 @@ public class Lox
 
     public static void Main(string[] args)
     {
-        if (args.Count() > 1)
+        if (args.Length > 1)
         {
             Console.WriteLine("Usage: jlox [script]");
             Environment.Exit(65);
         }
-        else if (args.Count() == 1)
+        else if (args.Length == 1)
         {
             RunFile(args[0]);
         }
@@ -64,7 +63,7 @@ public class Lox
 
     private static void Error(int line, string message)
     {
-        Report(line, "", "message");
+        Report(line, "", message);
     }
     private static void Report(int line, string where, string message)
     {
