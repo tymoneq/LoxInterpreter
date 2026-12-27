@@ -56,8 +56,9 @@ public class Lox
         Scanner scanner = new Scanner(source);
         List<Token> tokens = scanner.ScanTokens();
 
-        forearch(Token token in tokens){
-            Console.WriteLine(token);
+        foreach (Token token in tokens)
+        {
+            Console.WriteLine(token.ToString());
         }
     }
 
