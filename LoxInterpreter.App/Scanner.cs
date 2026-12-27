@@ -117,7 +117,10 @@ class Scanner
                 break;
         }
     }
-
+    private int CalcLength(int current)
+    {
+        return current - _start;
+    }
     private char Advance()
     {
         return _source[_current++];
@@ -128,7 +131,7 @@ class Scanner
     }
     private void AddToken(TokenType type, Object? literal)
     {
-        string text = _source.Substring(_start, _current);
+        string text = _source.Substring(_start, CalcLength(_current));
         _tokens.Add(new Token(type, text, literal, _line));
     }
     private bool Match(char expected)
@@ -171,7 +174,7 @@ class Scanner
             return;
         }
         Advance();
-        string value = _source.Substring(_start + 1, _current - 1);
+        string value = _source.Substring(_start + 1, CalcLength(_current - 1));
         AddToken(TokenType.STRING, value);
     }
 
@@ -199,13 +202,13 @@ class Scanner
             while (IsDigit(Peek())) Advance();
         }
 
-        AddToken(TokenType.NUMBER, Double.Parse(_source.Substring(_start, _current)));
+        AddToken(TokenType.NUMBER, Double.Parse(_source.Substring(_start, CalcLength(_current))));
     }
     private void Identifier()
     {
         while (IsAlphaNumeric(Peek())) Advance();
 
-        string text = _source.Substring(_start, _current);
+        string text = _source.Substring(_start, CalcLength(_current));
         if (!_keywords.TryGetValue(text, out TokenType type))
         {
             type = TokenType.IDENTIFIER;
