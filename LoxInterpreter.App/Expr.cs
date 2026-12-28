@@ -7,4 +7,5 @@ public abstract record Expr
     public sealed record Literal(object? Value) : Expr;
     public sealed record Unary(Token Op, Expr Right) : Expr;
     public sealed record Variable(Token Name) : Expr;
+    public sealed record Assign(Token Name, Expr Value) : Expr;
 }

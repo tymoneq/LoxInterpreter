@@ -6,12 +6,16 @@ namespace LoxInterpreter.App;
 public class Interpreter
 {
 
-    public void Interpret(List<Stmt> statements)
+    private static MyEnvironment _environment = new MyEnvironment();
+
+    public void Interpret(List<Stmt?> statements)
     {
         try
         {
-            foreach (Stmt statement in statements)
+            foreach (Stmt? statement in statements)
             {
+                if (statement == null)
+                    continue;
                 Execute(statement);
             }
         }
@@ -31,20 +35,65 @@ public class Interpreter
             case Stmt.Print(var expr):
                 Console.WriteLine(Stringify(Evaluate(expr)));
                 break;
+            case Stmt.Var(var name, var expr):
+                ExecuteVar(name, expr);
+                break;
+            case Stmt.Block(var stmt):
+                ExecuteBlock(stmt, new MyEnvironment(_environment));
+                break;
             default:
                 throw new InvalidOperationException("Unknown instruction");
         }
     }
+    private static void ExecuteBlock(List<Stmt?> stmts, MyEnvironment environment)
+    {
+        MyEnvironment previous = _environment;
+        try
+        {
+            _environment = environment;
 
+            foreach (Stmt? stmt in stmts)
+            {
+                if (stmt == null)
+                    continue;
+                Execute(stmt);
+            }
+        }
+        finally
+        {
+            _environment = previous;
+        }
+    }
+
+    private static void ExecuteVar(Token name, Expr? expr)
+    {
+        object? value = null;
+        if (expr != null)
+        {
+            value = Evaluate(expr);
+        }
+        _environment.Define(name.GetLexeme(), value);
+
+    }
     private static object? Evaluate(Expr expr) => expr switch
     {
         Expr.Literal(var value) => value,
         Expr.Grouping(var inner) => Evaluate(inner),
         Expr.Unary(var op, var right) => EvaluateUnary(op, Evaluate(right)),
         Expr.Binary(var left, var op, var right) => EvaluateBinary(Evaluate(left), op, Evaluate(right)),
+        Expr.Variable(var name) => EvaluateVariable(name),
+        Expr.Assign(var name, var value) => EvaluateAssign(name, Evaluate(value)),
         _ => throw new InvalidOperationException("Unknown expression")
     };
-
+    private static object? EvaluateVariable(Token name)
+    {
+        return _environment.Get(name);
+    }
+    private static object? EvaluateAssign(Token name, object? value)
+    {
+        _environment.Assign(name, value);
+        return value;
+    }
     private static object? EvaluateUnary(Token op, object? right) => (op.GetTokenType(), right) switch
     {
         (TokenType.MINUS, double n) => -n,

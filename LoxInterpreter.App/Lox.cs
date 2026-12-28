@@ -57,7 +57,7 @@ public class Lox
         List<Token> tokens = scanner.ScanTokens();
 
         Parser parser = new Parser(tokens);
-        List<Stmt> statements = parser.Parse();
+        List<Stmt?> statements = parser.Parse();
         //if (_has_error) return;
 
         _interpreter.Interpret(statements);

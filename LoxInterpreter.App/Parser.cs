@@ -13,21 +13,60 @@ public class Parser
     {
         _tokens = tokens;
     }
-    public List<Stmt> Parse()
+    public List<Stmt?> Parse()
     {
-        List<Stmt> statements = new();
+        List<Stmt?> statements = new();
         while (!IsAtEnd())
         {
-            statements.Add(Statement());
+            statements.Add(Declaration());
         }
         return statements;
 
     }
+    private Stmt? Declaration()
+    {
+        try
+        {
+            if (Match(TokenType.VAR))
+                return VarDeclaration();
+
+            return Statement();
+        }
+        catch (ParseError error)
+        {
+            Synchronize();
+            return null;
+        }
+    }
+    private Stmt VarDeclaration()
+    {
+        Token name = Consume(TokenType.IDENTIFIER, "Expected variable name");
+        Expr? initializer = null;
+        if (Match(TokenType.EQUAL))
+        {
+            initializer = Expression();
+        }
+        Consume(TokenType.SEMICOLON, "Expected ';' after variable declaration");
+        return new Stmt.Var(name, initializer);
+    }
+
     private Stmt Statement()
     {
         if (Match(TokenType.PRINT))
             return PrintStatement();
+        if (Match(TokenType.LEFT_BRACE))
+            return new Stmt.Block(Block());
         return ExpressionStatement();
+    }
+    private List<Stmt?> Block()
+    {
+        List<Stmt?> statements = new();
+        while (!Check(TokenType.RIGHT_BRACE) && !IsAtEnd())
+        {
+            statements.Add(Declaration());
+        }
+        Consume(TokenType.RIGHT_BRACE, "Expected '}' after block.");
+        return statements;
     }
 
     private Stmt PrintStatement()
@@ -45,7 +84,26 @@ public class Parser
 
     private Expr Expression()
     {
-        return Equality();
+        return Assignment();
+    }
+
+    private Expr Assignment()
+    {
+        Expr expr = Equality();
+
+        if (Match(TokenType.EQUAL))
+        {
+            Token equals = Previous();
+            Expr value = Assignment();
+
+            if (expr is Expr.Variable)
+            {
+                Token name = ((Expr.Variable)expr).Name;
+                return new Expr.Assign(name, value);
+            }
+            Error(equals, "Invalid Assignment target.");
+        }
+        return expr;
     }
 
     private Expr Equality()
@@ -157,6 +215,12 @@ public class Parser
         {
             return new Expr.Literal(Previous().GetLiteral());
         }
+
+        if (Match(TokenType.IDENTIFIER))
+        {
+            return new Expr.Variable(Previous());
+        }
+
         if (Match(TokenType.LEFT_PAREN))
         {
             Expr expr = Expression();
