@@ -1,9 +1,10 @@
 using System.Data.Common;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace LoxInterpreter.App;
 
-class Scanner
+public class Scanner
 {
 
     private readonly string _source;
@@ -77,7 +78,7 @@ class Scanner
                 AddToken(Match('=') ? TokenType.LESS_EQUAL : TokenType.LESS);
                 break;
             case '<':
-                AddToken(Match('=') ? TokenType.GRATER_EQUAL : TokenType.GRATER);
+                AddToken(Match('=') ? TokenType.GREATER_EQUAL : TokenType.GREATER);
                 break;
 
             case '/':
@@ -202,7 +203,7 @@ class Scanner
             while (IsDigit(Peek())) Advance();
         }
 
-        AddToken(TokenType.NUMBER, Double.Parse(_source.Substring(_start, CalcLength(_current))));
+        AddToken(TokenType.NUMBER, Double.Parse(_source.Substring(_start, CalcLength(_current)), CultureInfo.InvariantCulture));
     }
     private void Identifier()
     {

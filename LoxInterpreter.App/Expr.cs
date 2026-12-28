@@ -1,51 +1,57 @@
 ﻿namespace LoxInterpreter.App;
 
-abstract class Expr
+public abstract record Expr
 {
-    public class Binary : Expr
+    public sealed record Binary(Expr Left, Token Op, Expr Right) : Expr;
+    public sealed record Grouping(Expr Expression) : Expr;
+    public sealed record Literal(object? Value) : Expr;
+    public sealed record Unary(Token Op, Expr Right) : Expr;
+
+    public static object? Evaluate(Expr expr) => expr switch
     {
-        public readonly Expr _left;
-        public readonly Token _operator;
-        public readonly Expr _right;
+        Expr.Literal(var value) => value,
+        Expr.Grouping(var inner) => Evaluate(inner),
+        Expr.Unary(var op, var right) => EvaluateUnary(op, Evaluate(right)),
+        Expr.Binary(var left, var op, var right) => EvaluateBinary(Evaluate(left), op, Evaluate(right)),
+        _ => throw new InvalidOperationException("Unknown expression")
+    };
 
-        public Binary(Expr _left, Token _operator, Expr _right)
-        {
-            this._left = _left;
-            this._operator = _operator;
-            this._right = _right;
-        }
-    }
-
-    public class Grouping : Expr
+    private static object? EvaluateUnary(Token op, object? right) => (op.GetTokenType(), right) switch
     {
-        public readonly Expr _expression;
+        (TokenType.MINUS, double n) => -n,
+        (TokenType.MINUS, _) => throw new RuntimeError(op, "Operand must be a number"),
+        (TokenType.BANG, _) => !IsTruthy(right),
+        _ => throw new RuntimeError(op, "Unknown unary operand")
+    };
 
-        public Grouping(Expr _expression)
-        {
-            this._expression = _expression;
-        }
-    }
-
-    public class Literal : Expr
+    private static object? EvaluateBinary(object? left, Token op, object? right) => (op.GetTokenType(), left, right) switch
     {
-        public readonly Object? _value;
 
-        public Literal(Object? _value)
-        {
-            this._value = _value;
-        }
-    }
+        (TokenType.EQUAL_EQUAL, _, _) => Equals(left, right),
+        (TokenType.BANG_EQUAL, _, _) => !Equals(left, right),
 
-    public class Unary : Expr
+        (TokenType.PLUS, double a, double b) => a + b,
+        (TokenType.PLUS, string a, string b) => a + b,
+        (TokenType.PLUS, _, _) =>
+            throw new RuntimeError(op, "Operands must be two numbers or two strings."),
+
+        (TokenType.MINUS, double a, double b) => a - b,
+        (TokenType.STAR, double a, double b) => a * b,
+        (TokenType.SLASH, double a, double b) => a / b,
+
+        (TokenType.GREATER, double a, double b) => a > b,
+        (TokenType.GREATER_EQUAL, double a, double b) => a >= b,
+        (TokenType.LESS, double a, double b) => a < b,
+        (TokenType.LESS_EQUAL, double a, double b) => a <= b,
+
+        _ => throw new RuntimeError(op, "Operands must be numbers.")
+    };
+
+    private static bool IsTruthy(object? value) => value switch
     {
-        public readonly Token _operator;
-        public readonly Expr _right;
-
-        public Unary(Token _operator, Expr _right)
-        {
-            this._operator = _operator;
-            this._right = _right;
-        }
-    }
+        null => false,
+        bool b => b,
+        _ => true
+    };
 
 }
