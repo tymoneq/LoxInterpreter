@@ -55,15 +55,28 @@ public class Lox
         Scanner scanner = new Scanner(source);
         List<Token> tokens = scanner.ScanTokens();
 
-        foreach (Token token in tokens)
-        {
-            Console.WriteLine(token.ToString());
-        }
+        Parser parser = new Parser(tokens);
+        Expr? expr = parser.Parse();
+        if (_has_error) return;
+        if (expr == null) return;
+
+        Console.WriteLine(AstPrinter.Print(expr));
     }
 
     public static void Error(int line, string message)
     {
         Report(line, "", message);
+    }
+    public static void Error(Token token, string message)
+    {
+        if (token.GetTokenType() == TokenType.EOF)
+        {
+            Report(token.GetLine(), " at end", message);
+        }
+        else
+        {
+            Report(token.GetLine(), " at '" + token.GetLexeme() + "'", message);
+        }
     }
     private static void Report(int line, string where, string message)
     {
