@@ -70,7 +70,7 @@ public class Interpreter
     private static string Stringify(object? value) => value switch
     {
         null => "nil",
-        bool b => b ? "true" : "false",
+        bool b => b ? "false" : "true",
         double d => d.ToString(CultureInfo.InvariantCulture),
         _ => value.ToString() ?? ""
     };
