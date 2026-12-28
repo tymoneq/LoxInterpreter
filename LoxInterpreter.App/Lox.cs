@@ -5,6 +5,7 @@ namespace LoxInterpreter.App;
 public class Lox
 {
     private static bool _has_error;
+    private static Interpreter _interpreter = new Interpreter();
 
     public static void Main(string[] args)
     {
@@ -57,10 +58,11 @@ public class Lox
 
         Parser parser = new Parser(tokens);
         Expr? expr = parser.Parse();
-        if (_has_error) return;
+        //if (_has_error) return;
         if (expr == null) return;
 
-        Console.WriteLine(AstPrinter.Print(expr));
+
+        _interpreter.Interpret(expr);
     }
 
     public static void Error(int line, string message)
@@ -81,6 +83,11 @@ public class Lox
     private static void Report(int line, string where, string message)
     {
         Console.Error.WriteLine($"[line {line}] Error {where} : {message}");
+        _has_error = true;
+    }
+    public static void ReportRuntimeError(RuntimeError error)
+    {
+        Console.Error.WriteLine($"Error {error}");
         _has_error = true;
     }
 }

@@ -130,7 +130,7 @@ public class Scanner
     {
         AddToken(type, null);
     }
-    private void AddToken(TokenType type, Object? literal)
+    private void AddToken(TokenType type, object? literal)
     {
         string text = _source.Substring(_start, CalcLength(_current));
         _tokens.Add(new Token(type, text, literal, _line));
@@ -175,7 +175,7 @@ public class Scanner
             return;
         }
         Advance();
-        string value = _source.Substring(_start + 1, CalcLength(_current - 1));
+        string value = _source.Substring(_start + 1, CalcLength(_current - 2));
         AddToken(TokenType.STRING, value);
     }
 
@@ -202,8 +202,8 @@ public class Scanner
             Advance();
             while (IsDigit(Peek())) Advance();
         }
-
-        AddToken(TokenType.NUMBER, Double.Parse(_source.Substring(_start, CalcLength(_current)), CultureInfo.InvariantCulture));
+        string text = _source[_start.._current];
+        AddToken(TokenType.NUMBER, Double.Parse(text, CultureInfo.InvariantCulture));
     }
     private void Identifier()
     {

@@ -29,7 +29,7 @@ public class Token
     }
     public object? GetLiteral()
     {
-        return _lexeme;
+        return _literal;
     }
     public int GetLine()
     {
