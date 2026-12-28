@@ -6,17 +6,33 @@ namespace LoxInterpreter.App;
 public class Interpreter
 {
 
-    public void Interpret(Expr expr)
+    public void Interpret(List<Stmt> statements)
     {
         try
         {
-            object? value = Evaluate(expr);
-            Console.WriteLine(Stringify(value));
-
+            foreach (Stmt statement in statements)
+            {
+                Execute(statement);
+            }
         }
         catch (RuntimeError error)
         {
             Lox.ReportRuntimeError(error);
+        }
+    }
+    private static void Execute(Stmt statement)
+    {
+        switch (statement)
+        {
+            case Stmt.Expression(var expr):
+                Evaluate(expr);
+                break;
+
+            case Stmt.Print(var expr):
+                Console.WriteLine(Stringify(Evaluate(expr)));
+                break;
+            default:
+                throw new InvalidOperationException("Unknown instruction");
         }
     }
 
@@ -70,7 +86,7 @@ public class Interpreter
     private static string Stringify(object? value) => value switch
     {
         null => "nil",
-        bool b => b ? "false" : "true",
+        bool b => b ? "true" : "false",
         double d => d.ToString(CultureInfo.InvariantCulture),
         _ => value.ToString() ?? ""
     };

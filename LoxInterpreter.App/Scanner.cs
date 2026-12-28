@@ -75,10 +75,10 @@ public class Scanner
                 AddToken(Match('=') ? TokenType.EQUAL_EQUAL : TokenType.EQUAL);
                 break;
             case '>':
-                AddToken(Match('=') ? TokenType.LESS_EQUAL : TokenType.LESS);
+                AddToken(Match('=') ? TokenType.GREATER_EQUAL : TokenType.GREATER);
                 break;
             case '<':
-                AddToken(Match('=') ? TokenType.GREATER_EQUAL : TokenType.GREATER);
+                AddToken(Match('=') ? TokenType.LESS_EQUAL : TokenType.LESS);
                 break;
 
             case '/':

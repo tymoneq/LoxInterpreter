@@ -13,16 +13,34 @@ public class Parser
     {
         _tokens = tokens;
     }
-    public Expr? Parse()
+    public List<Stmt> Parse()
     {
-        try
+        List<Stmt> statements = new();
+        while (!IsAtEnd())
         {
-            return Expression();
+            statements.Add(Statement());
         }
-        catch (ParseError error)
-        {
-            return null;
-        }
+        return statements;
+
+    }
+    private Stmt Statement()
+    {
+        if (Match(TokenType.PRINT))
+            return PrintStatement();
+        return ExpressionStatement();
+    }
+
+    private Stmt PrintStatement()
+    {
+        Expr expr = Expression();
+        Consume(TokenType.SEMICOLON, "Expected ';' after expression");
+        return new Stmt.Print(expr);
+    }
+    private Stmt ExpressionStatement()
+    {
+        Expr expr = Expression();
+        Consume(TokenType.SEMICOLON, "Expect ';' after expression.");
+        return new Stmt.Expression(expr);
     }
 
     private Expr Expression()

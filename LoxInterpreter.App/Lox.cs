@@ -57,12 +57,10 @@ public class Lox
         List<Token> tokens = scanner.ScanTokens();
 
         Parser parser = new Parser(tokens);
-        Expr? expr = parser.Parse();
+        List<Stmt> statements = parser.Parse();
         //if (_has_error) return;
-        if (expr == null) return;
 
-
-        _interpreter.Interpret(expr);
+        _interpreter.Interpret(statements);
     }
 
     public static void Error(int line, string message)
