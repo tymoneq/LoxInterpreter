@@ -8,4 +8,5 @@ public abstract record Expr
     public sealed record Unary(Token Op, Expr Right) : Expr;
     public sealed record Variable(Token Name) : Expr;
     public sealed record Assign(Token Name, Expr Value) : Expr;
+    public sealed record Logical(Expr Left, Token Op, Expr Right) : Expr;
 }

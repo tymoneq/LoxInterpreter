@@ -41,10 +41,38 @@ public class Interpreter
             case Stmt.Block(var stmt):
                 ExecuteBlock(stmt, new MyEnvironment(_environment));
                 break;
+
+            case Stmt.If(var condition, var thenBranch, var elseBranch):
+                ExecuteIf(condition, thenBranch, elseBranch);
+                break;
+
+            case Stmt.While(var condition, var body):
+                ExecuteWhile(condition, body);
+                break;
             default:
                 throw new InvalidOperationException("Unknown instruction");
         }
     }
+    private static void ExecuteWhile(Expr condition, Stmt body)
+    {
+        while (IsTruthy(Evaluate(condition)))
+        {
+            Execute(body);
+        }
+    }
+
+    private static void ExecuteIf(Expr condition, Stmt thenBranch, Stmt? elseBranch)
+    {
+        if (IsTruthy(Evaluate(condition)))
+        {
+            Execute(thenBranch);
+        }
+        else if (elseBranch != null)
+        {
+            Execute(elseBranch);
+        }
+    }
+
     private static void ExecuteBlock(List<Stmt?> stmts, MyEnvironment environment)
     {
         MyEnvironment previous = _environment;
@@ -83,6 +111,7 @@ public class Interpreter
         Expr.Binary(var left, var op, var right) => EvaluateBinary(Evaluate(left), op, Evaluate(right)),
         Expr.Variable(var name) => EvaluateVariable(name),
         Expr.Assign(var name, var value) => EvaluateAssign(name, Evaluate(value)),
+        Expr.Logical(Expr left, var op, Expr right) => EvaluateLogicaL(left, op, right),
         _ => throw new InvalidOperationException("Unknown expression")
     };
     private static object? EvaluateVariable(Token name)
@@ -124,6 +153,22 @@ public class Interpreter
 
         _ => throw new RuntimeError(op, "Operands must be numbers.")
     };
+
+    private static object? EvaluateLogicaL(Expr leftExpr, Token op, Expr right)
+    {
+        object? left = Evaluate(leftExpr);
+        if (op.GetTokenType() == TokenType.OR)
+        {
+            if (IsTruthy(left))
+                return left;
+        }
+        else
+        {
+            if (!IsTruthy(left))
+                return left;
+        }
+        return Evaluate(right);
+    }
 
     private static bool IsTruthy(object? value) => value switch
     {
