@@ -24,7 +24,7 @@ public class Interpreter
             Lox.ReportRuntimeError(error);
         }
     }
-    private static void Execute(Stmt statement)
+    private void Execute(Stmt statement)
     {
         switch (statement)
         {
@@ -53,7 +53,7 @@ public class Interpreter
                 throw new InvalidOperationException("Unknown instruction");
         }
     }
-    private static void ExecuteWhile(Expr condition, Stmt body)
+    private void ExecuteWhile(Expr condition, Stmt body)
     {
         while (IsTruthy(Evaluate(condition)))
         {
@@ -61,7 +61,7 @@ public class Interpreter
         }
     }
 
-    private static void ExecuteIf(Expr condition, Stmt thenBranch, Stmt? elseBranch)
+    private void ExecuteIf(Expr condition, Stmt thenBranch, Stmt? elseBranch)
     {
         if (IsTruthy(Evaluate(condition)))
         {
@@ -73,7 +73,7 @@ public class Interpreter
         }
     }
 
-    private static void ExecuteBlock(List<Stmt?> stmts, MyEnvironment environment)
+    private void ExecuteBlock(List<Stmt?> stmts, MyEnvironment environment)
     {
         MyEnvironment previous = _environment;
         try
@@ -93,7 +93,7 @@ public class Interpreter
         }
     }
 
-    private static void ExecuteVar(Token name, Expr? expr)
+    private void ExecuteVar(Token name, Expr? expr)
     {
         object? value = null;
         if (expr != null)
@@ -103,7 +103,7 @@ public class Interpreter
         _environment.Define(name.GetLexeme(), value);
 
     }
-    private static object? Evaluate(Expr expr) => expr switch
+    private object? Evaluate(Expr expr) => expr switch
     {
         Expr.Literal(var value) => value,
         Expr.Grouping(var inner) => Evaluate(inner),
@@ -112,18 +112,19 @@ public class Interpreter
         Expr.Variable(var name) => EvaluateVariable(name),
         Expr.Assign(var name, var value) => EvaluateAssign(name, Evaluate(value)),
         Expr.Logical(Expr left, var op, Expr right) => EvaluateLogicaL(left, op, right),
+        Expr.Call(var callee, var paren, var arguments) => EvaluateCall(Evaluate(callee), paren, arguments.Select(Evaluate).ToList()),
         _ => throw new InvalidOperationException("Unknown expression")
     };
-    private static object? EvaluateVariable(Token name)
+    private object? EvaluateVariable(Token name)
     {
         return _environment.Get(name);
     }
-    private static object? EvaluateAssign(Token name, object? value)
+    private object? EvaluateAssign(Token name, object? value)
     {
         _environment.Assign(name, value);
         return value;
     }
-    private static object? EvaluateUnary(Token op, object? right) => (op.GetTokenType(), right) switch
+    private object? EvaluateUnary(Token op, object? right) => (op.GetTokenType(), right) switch
     {
         (TokenType.MINUS, double n) => -n,
         (TokenType.MINUS, _) => throw new RuntimeError(op, "Operand must be a number"),
@@ -131,7 +132,7 @@ public class Interpreter
         _ => throw new RuntimeError(op, "Unknown unary operand")
     };
 
-    private static object? EvaluateBinary(object? left, Token op, object? right) => (op.GetTokenType(), left, right) switch
+    private object? EvaluateBinary(object? left, Token op, object? right) => (op.GetTokenType(), left, right) switch
     {
 
         (TokenType.EQUAL_EQUAL, _, _) => Equals(left, right),
@@ -154,7 +155,7 @@ public class Interpreter
         _ => throw new RuntimeError(op, "Operands must be numbers.")
     };
 
-    private static object? EvaluateLogicaL(Expr leftExpr, Token op, Expr right)
+    private object? EvaluateLogicaL(Expr leftExpr, Token op, Expr right)
     {
         object? left = Evaluate(leftExpr);
         if (op.GetTokenType() == TokenType.OR)
@@ -169,7 +170,17 @@ public class Interpreter
         }
         return Evaluate(right);
     }
+    private object? EvaluateCall(object? callee, Token paren, List<object?> arguments)
+    {
+        if (!(callee is ILoxCallable))
+        {
+            throw new RuntimeError(paren, "Can only call functions and classes.");
+        }
 
+        ILoxCallable function = (ILoxCallable)callee;
+        return function.Call(this, arguments);
+
+    }
     private static bool IsTruthy(object? value) => value switch
     {
         null => false,
