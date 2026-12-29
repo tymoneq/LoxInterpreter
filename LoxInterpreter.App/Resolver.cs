@@ -166,7 +166,7 @@ public class Resolver
 
             case Expr.Assign(var name, var value):
                 Resolve(value);
-                ResolveLocal(value, name);
+                ResolveLocal(expr, name);
                 break;
 
             case Expr.Binary(var left, _, var right):

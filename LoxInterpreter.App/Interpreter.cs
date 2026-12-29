@@ -91,7 +91,7 @@ public class Interpreter
         if (superClass != null)
         {
             _environment = new MyEnvironment(_environment);
-            _environment.Define("super", superClass);
+            _environment.Define("super", SuperClass);
         }
 
         Dictionary<string, LoxFunction> localMethods = new Dictionary<string, LoxFunction>();

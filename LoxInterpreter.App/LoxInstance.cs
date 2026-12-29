@@ -26,12 +26,10 @@ public class LoxInstance
 
     public void Set(Token name, object? value)
     {
-        if (_Fields.ContainsKey(name.GetLexeme()))
-        {
-            _Fields[name.GetLexeme()] = value;
-            return;
-        }
-        throw new RuntimeError(name, $"Undefined property '{name.GetLexeme()}'.");
+
+        _Fields[name.GetLexeme()] = value;
+
+
     }
 
     public override string ToString()
