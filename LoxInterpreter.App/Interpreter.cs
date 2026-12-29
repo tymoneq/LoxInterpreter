@@ -65,9 +65,21 @@ public class Interpreter
             case Stmt.Return(var _, var value):
                 ExecuteReturn(value);
                 break;
+
+            case Stmt.Class(var name, var methods):
+                ExecuteClass(name, methods);
+                break;
             default:
                 throw new InvalidOperationException("Unknown instruction");
         }
+    }
+
+    private void ExecuteClass(Token name, List<Stmt.Function> methods)
+    {
+        _environment.Define(name.GetLexeme(), null);
+        LoxClass klass = new LoxClass(name.GetLexeme());
+        _environment.Assign(name, klass);
+
     }
 
     private void ExecuteReturn(Expr? value)
@@ -145,9 +157,28 @@ public class Interpreter
         Expr.Assign(var name, var value) => EvaluateAssign(name, Evaluate(value), expr),
         Expr.Logical(Expr left, var op, Expr right) => EvaluateLogicaL(left, op, right),
         Expr.Call(var callee, var paren, var arguments) => EvaluateCall(Evaluate(callee), paren, arguments.Select(Evaluate).ToList()),
+        Expr.Get(var Object, var name) => EvaluateGet(Evaluate(Object), name),
+        Expr.Set(var Object, var name, var value) => EvaluateSet(Evaluate(Object), name, Evaluate(value)),
         _ => throw new InvalidOperationException("Unknown expression")
     };
+    private object? EvaluateSet(object? Object, Token name, object? value)
+    {
+        if (!(Object is LoxInstance))
+        {
+            throw new RuntimeError(name, "Only instances have fields");
+        }
+        ((LoxInstance)Object).Set(name, value);
+        return value;
+    }
 
+    private object? EvaluateGet(object? Object, Token name)
+    {
+        if (Object is LoxInstance)
+        {
+            return ((LoxInstance)Object).Get(name);
+        }
+        throw new RuntimeError(name, "Only instances have properties");
+    }
     private object? EvaluateAssign(Token name, object? value, Expr expr)
     {
         int distance;

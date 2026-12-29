@@ -88,6 +88,11 @@ public class Resolver
                 Resolve(body);
                 break;
 
+            case Stmt.Class(var name, _):
+                Declare(name);
+                Define(name);
+                break;
+
             default:
                 throw new InvalidOperationException($"Unknown statement: {stmt.GetType().Name}");
         }
@@ -135,6 +140,15 @@ public class Resolver
 
             case Expr.Unary(_, var right):
                 Resolve(right);
+                break;
+
+            case Expr.Get(var Object, _):
+                Resolve(Object);
+                break;
+
+            case Expr.Set(var Object, _, var value):
+                Resolve(value);
+                Resolve(Object);
                 break;
 
             default:

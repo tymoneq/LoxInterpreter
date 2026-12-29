@@ -27,6 +27,8 @@ public class Parser
     {
         try
         {
+            if (Match(TokenType.CLASS))
+                return ClassDeclaration();
             if (Match(TokenType.FUN))
                 return Function("function");
             if (Match(TokenType.VAR))
@@ -40,6 +42,21 @@ public class Parser
             return null;
         }
     }
+    private Stmt.Class ClassDeclaration()
+    {
+        Token name = Consume(TokenType.IDENTIFIER, "Expect class name");
+        Consume(TokenType.LEFT_BRACE, "Expect '{' before class body");
+
+        List<Stmt.Function> methods = new List<Stmt.Function>();
+        while (!Check(TokenType.RIGHT_BRACE) && !IsAtEnd())
+        {
+            methods.Add(Function("method"));
+        }
+        Consume(TokenType.RIGHT_BRACE, "Expect '}' after class body");
+
+        return new Stmt.Class(name, methods);
+    }
+
     private Stmt.Function Function(string kind)
     {
         Token name = Consume(TokenType.IDENTIFIER, $"Expect {kind} name.");
@@ -229,6 +246,10 @@ public class Parser
                 Token name = ((Expr.Variable)expr).Name;
                 return new Expr.Assign(name, value);
             }
+            else if (expr is Expr.Get get)
+            {
+                return new Expr.Set(get.Object, get.Name, value);
+            }
             Error(equals, "Invalid Assignment target.");
         }
         return expr;
@@ -363,6 +384,11 @@ public class Parser
             if (Match(TokenType.LEFT_PAREN))
             {
                 expr = FinishCall(expr);
+            }
+            else if (Match(TokenType.DOT))
+            {
+                Token name = Consume(TokenType.IDENTIFIER, "Expect property name after '.'.");
+                expr = new Expr.Get(expr, name);
             }
             else
             {

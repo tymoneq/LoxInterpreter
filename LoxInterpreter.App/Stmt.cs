@@ -10,4 +10,5 @@ public abstract record Stmt
     public sealed record While(Expr Condition, Stmt Body) : Stmt;
     public sealed record Function(Token Name, List<Token> Params, List<Stmt?> Body) : Stmt;
     public sealed record Return(Token Keyword, Expr? Value) : Stmt;
+    public sealed record Class(Token Name, List<Function> Methods) : Stmt;
 }
