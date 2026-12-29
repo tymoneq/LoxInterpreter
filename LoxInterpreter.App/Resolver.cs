@@ -17,6 +17,7 @@ public class Resolver
     {
         NONE,
         CLASS,
+        SUBCLASS,
     }
 
     private readonly Interpreter _interpreter;
@@ -116,7 +117,15 @@ public class Resolver
 
                 if (supperClass != null)
                 {
+                    currentClass = ClassType.SUBCLASS;
                     Resolve(supperClass);
+                }
+
+                if (supperClass != null)
+                {
+                    BeginScope();
+                    _scopes[^1].Add("super", true);
+
                 }
 
                 BeginScope();
@@ -134,6 +143,8 @@ public class Resolver
 
                 EndScope();
                 currentClass = enclosingClass;
+                if (supperClass != null)
+                    EndScope();
                 break;
 
             default:
@@ -199,6 +210,21 @@ public class Resolver
                 {
                     Lox.Error(keyword, "Can't use 'this' outside of a class");
                 }
+                ResolveLocal(expr, keyword);
+                break;
+
+            case Expr.Super(var keyword, _):
+                if (currentClass == ClassType.NONE)
+                {
+                    Lox.Error(keyword,
+                        "Can't use 'super' outside of a class.");
+                }
+                else if (currentClass != ClassType.SUBCLASS)
+                {
+                    Lox.Error(keyword,
+                        "Can't use 'super' in a class with no superclass.");
+                }
+
                 ResolveLocal(expr, keyword);
                 break;
 

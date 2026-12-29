@@ -88,6 +88,11 @@ public class Interpreter
 
 
         _environment.Define(name.GetLexeme(), null);
+        if (superClass != null)
+        {
+            _environment = new MyEnvironment(_environment);
+            _environment.Define("super", superClass);
+        }
 
         Dictionary<string, LoxFunction> localMethods = new Dictionary<string, LoxFunction>();
 
@@ -98,6 +103,11 @@ public class Interpreter
         }
 
         LoxClass klass = new LoxClass(name.GetLexeme(), (LoxClass?)SuperClass, localMethods);
+
+        if (superClass != null)
+        {
+            _environment = _environment.Enclosing!;
+        }
         _environment.Assign(name, klass);
 
     }
@@ -180,8 +190,25 @@ public class Interpreter
         Expr.Get(var Object, var name) => EvaluateGet(Evaluate(Object), name),
         Expr.Set(var Object, var name, var value) => EvaluateSet(Evaluate(Object), name, Evaluate(value)),
         Expr.This(var keyword) => LookUpVariable(keyword, expr),
+        Expr.Super => EvaluateSuper((Expr.Super)expr),
         _ => throw new InvalidOperationException("Unknown expression")
     };
+    private object? EvaluateSuper(Expr.Super expr)
+    {
+        int distance = _locals[expr];
+        LoxClass? superclass = (LoxClass?)_environment.GetAt(distance, "super");
+        LoxInstance? Object = (LoxInstance?)_environment.GetAt(distance - 1, "this");
+
+        if (superclass == null || Object == null)
+            return null;
+
+        LoxFunction? method = superclass.FindMethod(expr.Method.GetLexeme());
+        if (method == null)
+        {
+            throw new RuntimeError(expr.Method, $"Undefined property {expr.Method.GetLexeme()}.");
+        }
+        return method!.Bind(Object);
+    }
     private object? EvaluateSet(object? Object, Token name, object? value)
     {
         if (!(Object is LoxInstance))

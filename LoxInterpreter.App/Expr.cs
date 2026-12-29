@@ -13,4 +13,5 @@ public abstract record Expr
     public sealed record Get(Expr Object, Token Name) : Expr;
     public sealed record Set(Expr Object, Token Name, Expr Value) : Expr;
     public sealed record This(Token Keyword) : Expr;
+    public sealed record Super(Token keyword, Token Method) : Expr;
 }

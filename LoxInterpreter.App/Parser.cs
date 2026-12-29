@@ -438,6 +438,14 @@ public class Parser
             return new Expr.Literal(Previous().GetLiteral());
         }
 
+        if (Match(TokenType.SUPER))
+        {
+            Token keyword = Previous();
+            Consume(TokenType.DOT, "Expect '.' after 'super");
+            Token method = Consume(TokenType.IDENTIFIER, "Expect superclass method name.");
+            return new Expr.Super(keyword, method);
+        }
+
         if (Match(TokenType.IDENTIFIER))
         {
             return new Expr.Variable(Previous());

@@ -5,16 +5,16 @@ namespace LoxInterpreter.App;
 public class MyEnvironment
 {
     private readonly Dictionary<string, object?> _values = new();
-    private readonly MyEnvironment? _Enclosing;
+    public MyEnvironment? Enclosing { get; }
 
     public MyEnvironment()
     {
-        _Enclosing = null;
+        Enclosing = null;
     }
 
     public MyEnvironment(MyEnvironment enclosing)
     {
-        _Enclosing = enclosing;
+        Enclosing = enclosing;
     }
 
     public void Define(string name, object? value)
@@ -28,8 +28,8 @@ public class MyEnvironment
         {
             return _values[name.GetLexeme()];
         }
-        if (_Enclosing != null)
-            return _Enclosing.Get(name);
+        if (Enclosing != null)
+            return Enclosing.Get(name);
 
         throw new RuntimeError(name, $"Undefined variable '{name.GetLexeme()}'.");
     }
@@ -40,9 +40,9 @@ public class MyEnvironment
             _values[name.GetLexeme()] = value;
             return;
         }
-        if (_Enclosing != null)
+        if (Enclosing != null)
         {
-            _Enclosing.Assign(name, value);
+            Enclosing.Assign(name, value);
             return;
         }
         throw new RuntimeError(name, $"Undefined variable '{name.GetLexeme()}'.");
@@ -56,7 +56,7 @@ public class MyEnvironment
         MyEnvironment environment = this;
         for (int i = 0; i < distance; i++)
         {
-            environment = environment._Enclosing!;
+            environment = environment.Enclosing!;
         }
         return environment;
     }
