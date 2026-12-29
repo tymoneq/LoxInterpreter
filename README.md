@@ -43,7 +43,33 @@ class Greeter {
 Greeter("Lox").greet(); // Hello, Lox!
 ```
 
-More sample scripts are in [`LoxInterpreter.App/test`](LoxInterpreter.App/test).
+## Sample scripts
+
+Sample scripts are in [`testScripts`](testScripts). Run one from the repository root:
+
+```sh
+dotnet run --project LoxInterpreter.App -- testScripts/testFib.lox
+```
+
+Some good ones to start with:
+
+| Script | Shows |
+|---|---|
+| `testArithmetic.lox` | Operators and precedence |
+| `testLogic.lox` | Truthiness, equality, `and`/`or` |
+| `testIf.lox` | `if`/`else` chains |
+| `testFor.lox`, `testWhile.lox` | Loops |
+| `testFunctions.lox`, `testFib.lox` | Functions and recursion |
+| `testClosures.lox`, `testCounters.lox` | Closures |
+| `testClass.lox`, `testFields.lox` | Classes, methods and fields |
+| `testInheritance.lox`, `testSuper.lox` | Inheritance and `super` |
+| `testLinkedList.lox` | A small stack built from linked nodes |
+
+Some scripts mark their expected output with `// expect:` comments:
+
+```lox
+print 1 + 2 * 3;       // expect: 7
+```
 
 ## How it works
 
