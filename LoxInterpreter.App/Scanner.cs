@@ -87,8 +87,10 @@ public class Scanner
                     while (Peek() != '\n' && !IsAtEnd())
                         Advance();
                 }
-                else { }
-                AddToken(TokenType.SLASH);
+                else
+                {
+                    AddToken(TokenType.SLASH);
+                }
                 break;
 
             case ' ':

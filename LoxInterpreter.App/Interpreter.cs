@@ -61,15 +61,15 @@ public class Interpreter
                 ExecuteFunction(name, Params, block);
                 break;
 
-            case Stmt.Return(var keyword, var value):
-                ExecuteReturn(keyword, value);
+            case Stmt.Return(var _, var value):
+                ExecuteReturn(value);
                 break;
             default:
                 throw new InvalidOperationException("Unknown instruction");
         }
     }
 
-    private void ExecuteReturn(Token keyword, Expr? value)
+    private void ExecuteReturn(Expr? value)
     {
         object? funValue = null;
         if (value != null)
@@ -80,7 +80,7 @@ public class Interpreter
 
     private void ExecuteFunction(Token name, List<Token> Params, List<Stmt?> block)
     {
-        LoxFunction function = new LoxFunction(new Stmt.Function(name, Params, block));
+        LoxFunction function = new LoxFunction(new Stmt.Function(name, Params, block), _environment);
         _environment.Define(name.GetLexeme(), function);
     }
 

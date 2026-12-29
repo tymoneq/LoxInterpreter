@@ -3,14 +3,16 @@ namespace LoxInterpreter.App;
 public class LoxFunction : ILoxCallable
 {
     private readonly Stmt.Function _declaration;
-    public LoxFunction(Stmt.Function declaration)
+    private readonly MyEnvironment _closure;
+    public LoxFunction(Stmt.Function declaration, MyEnvironment closure)
     {
         _declaration = declaration;
+        _closure = closure;
     }
 
     public object? Call(Interpreter interpreter, List<object?> arguments)
     {
-        MyEnvironment environment = new MyEnvironment(interpreter.Globals);
+        MyEnvironment environment = new MyEnvironment(_closure);
         for (int i = 0; i < _declaration.Params.Count; i++)
         {
             environment.Define(_declaration.Params[i].GetLexeme(), arguments[i]);
