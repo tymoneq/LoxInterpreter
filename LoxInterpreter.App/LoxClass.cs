@@ -3,10 +3,12 @@ namespace LoxInterpreter.App;
 public class LoxClass : ILoxCallable
 {
     public string Name { get; }
+    private readonly Dictionary<string, LoxFunction> _Methods;
 
-    public LoxClass(string name)
+    public LoxClass(string name, Dictionary<string, LoxFunction> methods)
     {
         Name = name;
+        _Methods = methods;
     }
 
     public object? Call(Interpreter interpreter, List<object?> arguments)
@@ -19,6 +21,14 @@ public class LoxClass : ILoxCallable
         return 0;
     }
 
+    public LoxFunction? FindMethod(string name)
+    {
+        if (_Methods.TryGetValue(name, out LoxFunction? method))
+        {
+            return method;
+        }
+        return null;
+    }
 
     public override string ToString()
     {

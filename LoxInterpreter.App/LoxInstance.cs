@@ -15,6 +15,12 @@ public class LoxInstance
         {
             return _Fields[name.GetLexeme()];
         }
+        LoxFunction? method = _Class.FindMethod(name.GetLexeme());
+        if (method != null)
+        {
+            return method;
+        }
+
         throw new RuntimeError(name, $"Undefined property '{name.GetLexeme()}'.");
     }
 

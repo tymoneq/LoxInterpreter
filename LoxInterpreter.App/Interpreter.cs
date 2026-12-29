@@ -77,7 +77,16 @@ public class Interpreter
     private void ExecuteClass(Token name, List<Stmt.Function> methods)
     {
         _environment.Define(name.GetLexeme(), null);
-        LoxClass klass = new LoxClass(name.GetLexeme());
+
+        Dictionary<string, LoxFunction> localMethods = new Dictionary<string, LoxFunction>();
+
+        foreach (Stmt.Function method in methods)
+        {
+            LoxFunction function = new LoxFunction(method, _environment);
+            localMethods.Add(method.Name.GetLexeme(), function);
+        }
+
+        LoxClass klass = new LoxClass(name.GetLexeme(), localMethods);
         _environment.Assign(name, klass);
 
     }

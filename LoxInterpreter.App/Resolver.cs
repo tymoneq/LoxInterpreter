@@ -8,7 +8,8 @@ public class Resolver
     private enum FunctionType
     {
         NONE,
-        FUNCTION
+        FUNCTION,
+        METHOD,
     }
 
 
@@ -88,9 +89,16 @@ public class Resolver
                 Resolve(body);
                 break;
 
-            case Stmt.Class(var name, _):
+            case Stmt.Class(var name, var methods):
                 Declare(name);
                 Define(name);
+
+                foreach (Stmt.Function method in methods)
+                {
+                    FunctionType declaration = FunctionType.METHOD;
+                    ResolveFunction(method.Params, method.Body, declaration);
+                }
+
                 break;
 
             default:
