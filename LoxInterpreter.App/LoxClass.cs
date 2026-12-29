@@ -4,11 +4,13 @@ public class LoxClass : ILoxCallable
 {
     public string Name { get; }
     private readonly Dictionary<string, LoxFunction> _Methods;
+    private readonly LoxClass? _SuperClass;
 
-    public LoxClass(string name, Dictionary<string, LoxFunction> methods)
+    public LoxClass(string name, LoxClass? superClass, Dictionary<string, LoxFunction> methods)
     {
         Name = name;
         _Methods = methods;
+        _SuperClass = superClass;
     }
 
     public object? Call(Interpreter interpreter, List<object?> arguments)
@@ -34,6 +36,10 @@ public class LoxClass : ILoxCallable
         if (_Methods.TryGetValue(name, out LoxFunction? method))
         {
             return method;
+        }
+        if (_SuperClass != null)
+        {
+            return _SuperClass.FindMethod(name);
         }
         return null;
     }

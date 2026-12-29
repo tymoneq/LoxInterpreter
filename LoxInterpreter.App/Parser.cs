@@ -45,6 +45,15 @@ public class Parser
     private Stmt.Class ClassDeclaration()
     {
         Token name = Consume(TokenType.IDENTIFIER, "Expect class name");
+
+        Expr.Variable? supperClass = null;
+
+        if (Match(TokenType.LESS))
+        {
+            Consume(TokenType.IDENTIFIER, "Expect supperclass name.");
+            supperClass = new Expr.Variable(Previous());
+        }
+
         Consume(TokenType.LEFT_BRACE, "Expect '{' before class body");
 
         List<Stmt.Function> methods = new List<Stmt.Function>();
@@ -54,7 +63,7 @@ public class Parser
         }
         Consume(TokenType.RIGHT_BRACE, "Expect '}' after class body");
 
-        return new Stmt.Class(name, methods);
+        return new Stmt.Class(name, supperClass, methods);
     }
 
     private Stmt.Function Function(string kind)

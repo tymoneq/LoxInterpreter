@@ -66,16 +66,27 @@ public class Interpreter
                 ExecuteReturn(value);
                 break;
 
-            case Stmt.Class(var name, var methods):
-                ExecuteClass(name, methods);
+            case Stmt.Class(var name, var superClass, var methods):
+                ExecuteClass(name, superClass, methods);
                 break;
             default:
                 throw new InvalidOperationException("Unknown instruction");
         }
     }
 
-    private void ExecuteClass(Token name, List<Stmt.Function> methods)
+    private void ExecuteClass(Token name, Expr.Variable? superClass, List<Stmt.Function> methods)
     {
+        object? SuperClass = null;
+        if (superClass != null)
+        {
+            SuperClass = Evaluate(superClass);
+            if (!(SuperClass is LoxClass))
+            {
+                throw new RuntimeError(superClass.Name, "Superclass must be a class");
+            }
+        }
+
+
         _environment.Define(name.GetLexeme(), null);
 
         Dictionary<string, LoxFunction> localMethods = new Dictionary<string, LoxFunction>();
@@ -86,7 +97,7 @@ public class Interpreter
             localMethods.Add(method.Name.GetLexeme(), function);
         }
 
-        LoxClass klass = new LoxClass(name.GetLexeme(), localMethods);
+        LoxClass klass = new LoxClass(name.GetLexeme(), (LoxClass?)SuperClass, localMethods);
         _environment.Assign(name, klass);
 
     }

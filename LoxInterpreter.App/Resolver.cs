@@ -102,12 +102,22 @@ public class Resolver
                 Resolve(body);
                 break;
 
-            case Stmt.Class(var name, var methods):
+            case Stmt.Class(var name, var supperClass, var methods):
                 ClassType enclosingClass = currentClass;
                 currentClass = ClassType.CLASS;
 
                 Declare(name);
                 Define(name);
+
+                if (supperClass != null && name.GetLexeme().Equals(supperClass.Name.GetLexeme()))
+                {
+                    Lox.Error(name, "A class can't inherit from itself");
+                }
+
+                if (supperClass != null)
+                {
+                    Resolve(supperClass);
+                }
 
                 BeginScope();
                 _scopes[^1].Add("this", true);
