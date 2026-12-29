@@ -1,0 +1,41 @@
+class Shape {
+  init(name) {
+    this.name = name;
+  }
+
+  area() {
+    return 0;
+  }
+
+  describe() {
+    return this.name;
+  }
+}
+
+class Rectangle < Shape {
+  init(width, height) {
+    super.init("rectangle");
+    this.width = width;
+    this.height = height;
+  }
+
+  area() {
+    return this.width * this.height;
+  }
+}
+
+class Square < Rectangle {
+  init(side) {
+    super.init(side, side);
+  }
+
+  describe() {
+    return "square " + super.describe();
+  }
+}
+
+print Shape("blob").area();       // expect: 0
+print Rectangle(2, 3).area();     // expect: 6
+print Rectangle(2, 3).describe(); // expect: rectangle
+print Square(4).area();           // expect: 16
+print Square(4).describe();       // expect: square rectangle

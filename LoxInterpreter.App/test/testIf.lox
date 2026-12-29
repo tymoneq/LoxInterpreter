@@ -1,0 +1,16 @@
+fun size(n) {
+  if (n < 10) {
+    return "small";
+  } else if (n < 100) {
+    return "medium";
+  } else {
+    return "large";
+  }
+}
+
+print size(5);         // expect: small
+print size(50);        // expect: medium
+print size(500);       // expect: large
+
+// 'else' belongs to the nearest 'if'
+if (true) if (false) print "wrong"; else print "nearest"; // expect: nearest

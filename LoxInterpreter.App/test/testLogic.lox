@@ -1,0 +1,26 @@
+// Truthiness: only nil and false are falsey
+print !nil;            // expect: true
+print !0;              // expect: false
+print !"";             // expect: false
+
+// Equality
+print nil == nil;      // expect: true
+print nil == false;    // expect: false
+print 1 == "1";        // expect: false
+print "a" != "b";      // expect: true
+
+// 'and' and 'or' return an operand, not a boolean
+print nil or "default";    // expect: default
+print "first" or "second"; // expect: first
+print nil and "skipped";   // expect: nil
+print 1 and 2;             // expect: 2
+
+// The right side is not evaluated when it isn't needed
+var called = false;
+fun touch() {
+  called = true;
+  return true;
+}
+true or touch();
+false and touch();
+print called;          // expect: false

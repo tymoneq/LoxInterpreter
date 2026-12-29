@@ -1,0 +1,37 @@
+fun add(a, b) {
+  return a + b;
+}
+print add(1, 2);       // expect: 3
+print add;             // expect: <fn add>
+
+// A function without a return value gives nil
+fun nothing() {}
+print nothing();       // expect: nil
+
+// Functions are values
+fun twice(f, x) {
+  return f(f(x));
+}
+fun addThree(n) {
+  return n + 3;
+}
+print twice(addThree, 1); // expect: 7
+
+// Return leaves nested loops and blocks
+fun firstOver(limit) {
+  for (var i = 0; ; i = i + 1) {
+    if (i * i > limit) return i;
+  }
+}
+print firstOver(50);   // expect: 8
+
+// Mutual recursion
+fun isEven(n) {
+  if (n == 0) return true;
+  return isOdd(n - 1);
+}
+fun isOdd(n) {
+  if (n == 0) return false;
+  return isEven(n - 1);
+}
+print isEven(10);      // expect: true

@@ -1,0 +1,41 @@
+// A larger program combining classes, loops and nil
+class Node {
+  init(value, next) {
+    this.value = value;
+    this.next = next;
+  }
+}
+
+class Stack {
+  init() {
+    this.head = nil;
+    this.size = 0;
+  }
+
+  push(value) {
+    this.head = Node(value, this.head);
+    this.size = this.size + 1;
+  }
+
+  pop() {
+    if (this.head == nil) return nil;
+    var value = this.head.value;
+    this.head = this.head.next;
+    this.size = this.size - 1;
+    return value;
+  }
+}
+
+var stack = Stack();
+for (var i = 1; i <= 3; i = i + 1) {
+  stack.push(i);
+}
+
+print stack.size;      // expect: 3
+while (stack.size > 0) {
+  print stack.pop();
+}
+// expect: 3
+// expect: 2
+// expect: 1
+print stack.pop();     // expect: nil

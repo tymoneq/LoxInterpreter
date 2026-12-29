@@ -1,0 +1,16 @@
+// Each closure keeps its own state
+fun makeCounter(step) {
+  var total = 0;
+  fun count() {
+    total = total + step;
+    return total;
+  }
+  return count;
+}
+
+var ones = makeCounter(1);
+var tens = makeCounter(10);
+print ones();          // expect: 1
+print tens();          // expect: 10
+print ones();          // expect: 2
+print tens();          // expect: 20
