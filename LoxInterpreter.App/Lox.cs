@@ -58,7 +58,15 @@ public class Lox
 
         Parser parser = new Parser(tokens);
         List<Stmt?> statements = parser.Parse();
-        //if (_has_error) return;
+
+        // Stop if parser error
+        if (_has_error) return;
+
+        Resolver resolver = new Resolver(_interpreter);
+        resolver.Resolve(statements);
+
+        // stop if resolver error
+        if (_has_error) return;
 
         _interpreter.Interpret(statements);
     }

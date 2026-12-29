@@ -8,7 +8,8 @@ public class Interpreter
 
     public MyEnvironment Globals { get; } = new();
     private MyEnvironment _environment;
-
+    private readonly Dictionary<Expr, int> _locals = new Dictionary<Expr, int>(ReferenceEqualityComparer.Instance);
+    public void Resolve(Expr expr, int depth) => _locals[expr] = depth;
 
     public Interpreter()
     {
@@ -140,19 +141,24 @@ public class Interpreter
         Expr.Grouping(var inner) => Evaluate(inner),
         Expr.Unary(var op, var right) => EvaluateUnary(op, Evaluate(right)),
         Expr.Binary(var left, var op, var right) => EvaluateBinary(Evaluate(left), op, Evaluate(right)),
-        Expr.Variable(var name) => EvaluateVariable(name),
-        Expr.Assign(var name, var value) => EvaluateAssign(name, Evaluate(value)),
+        Expr.Variable(var name) => LookUpVariable(name, expr),
+        Expr.Assign(var name, var value) => EvaluateAssign(name, Evaluate(value), expr),
         Expr.Logical(Expr left, var op, Expr right) => EvaluateLogicaL(left, op, right),
         Expr.Call(var callee, var paren, var arguments) => EvaluateCall(Evaluate(callee), paren, arguments.Select(Evaluate).ToList()),
         _ => throw new InvalidOperationException("Unknown expression")
     };
-    private object? EvaluateVariable(Token name)
+
+    private object? EvaluateAssign(Token name, object? value, Expr expr)
     {
-        return _environment.Get(name);
-    }
-    private object? EvaluateAssign(Token name, object? value)
-    {
-        _environment.Assign(name, value);
+        int distance;
+        if (_locals.TryGetValue(expr, out distance))
+        {
+            _environment.AssignAt(distance, name, value);
+        }
+        else
+        {
+            Globals.Assign(name, value);
+        }
         return value;
     }
     private object? EvaluateUnary(Token op, object? right) => (op.GetTokenType(), right) switch
@@ -218,6 +224,19 @@ public class Interpreter
         return function.Call(this, arguments);
 
     }
+    private object? LookUpVariable(Token name, Expr expr)
+    {
+        int distance;
+        if (_locals.TryGetValue(expr, out distance))
+        {
+            return _environment.GetAt(distance, name.GetLexeme());
+        }
+        else
+        {
+            return Globals.Get(name);
+        }
+    }
+
     private static bool IsTruthy(object? value) => value switch
     {
         null => false,

@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace LoxInterpreter.App;
 
 public class MyEnvironment
@@ -44,5 +46,18 @@ public class MyEnvironment
             return;
         }
         throw new RuntimeError(name, $"Undefined variable '{name.GetLexeme()}'.");
+    }
+
+    public object? GetAt(int distance, string name) => Ancestor(distance)._values[name];
+    public void AssignAt(int distance, Token name, object? value) => Ancestor(distance)._values[name.GetLexeme()] = value;
+
+    private MyEnvironment Ancestor(int distance)
+    {
+        MyEnvironment environment = this;
+        for (int i = 0; i < distance; i++)
+        {
+            environment = environment._Enclosing!;
+        }
+        return environment;
     }
 }
