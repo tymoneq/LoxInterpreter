@@ -18,7 +18,7 @@ public class LoxInstance
         LoxFunction? method = _Class.FindMethod(name.GetLexeme());
         if (method != null)
         {
-            return method;
+            return method.Bind(this);
         }
 
         throw new RuntimeError(name, $"Undefined property '{name.GetLexeme()}'.");

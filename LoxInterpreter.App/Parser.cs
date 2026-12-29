@@ -434,6 +434,11 @@ public class Parser
             return new Expr.Variable(Previous());
         }
 
+        if (Match(TokenType.THIS))
+        {
+            return new Expr.This(Previous());
+        }
+
         if (Match(TokenType.LEFT_PAREN))
         {
             Expr expr = Expression();

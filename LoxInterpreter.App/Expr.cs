@@ -12,5 +12,5 @@ public abstract record Expr
     public sealed record Call(Expr Callee, Token Paren, List<Expr> Arguments) : Expr;
     public sealed record Get(Expr Object, Token Name) : Expr;
     public sealed record Set(Expr Object, Token Name, Expr Value) : Expr;
-
+    public sealed record This(Token Keyword) : Expr;
 }

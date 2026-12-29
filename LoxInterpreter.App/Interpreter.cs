@@ -82,7 +82,7 @@ public class Interpreter
 
         foreach (Stmt.Function method in methods)
         {
-            LoxFunction function = new LoxFunction(method, _environment);
+            LoxFunction function = new LoxFunction(method, _environment, method.Name.GetLexeme().Equals("init"));
             localMethods.Add(method.Name.GetLexeme(), function);
         }
 
@@ -102,7 +102,7 @@ public class Interpreter
 
     private void ExecuteFunction(Token name, List<Token> Params, List<Stmt?> block)
     {
-        LoxFunction function = new LoxFunction(new Stmt.Function(name, Params, block), _environment);
+        LoxFunction function = new LoxFunction(new Stmt.Function(name, Params, block), _environment, false);
         _environment.Define(name.GetLexeme(), function);
     }
 
@@ -168,6 +168,7 @@ public class Interpreter
         Expr.Call(var callee, var paren, var arguments) => EvaluateCall(Evaluate(callee), paren, arguments.Select(Evaluate).ToList()),
         Expr.Get(var Object, var name) => EvaluateGet(Evaluate(Object), name),
         Expr.Set(var Object, var name, var value) => EvaluateSet(Evaluate(Object), name, Evaluate(value)),
+        Expr.This(var keyword) => LookUpVariable(keyword, expr),
         _ => throw new InvalidOperationException("Unknown expression")
     };
     private object? EvaluateSet(object? Object, Token name, object? value)

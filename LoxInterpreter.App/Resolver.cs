@@ -9,13 +9,20 @@ public class Resolver
     {
         NONE,
         FUNCTION,
+        INITIALIZER,
         METHOD,
     }
 
+    private enum ClassType
+    {
+        NONE,
+        CLASS,
+    }
 
     private readonly Interpreter _interpreter;
     private readonly List<Dictionary<string, bool>> _scopes = [];
     private FunctionType currentFunction = FunctionType.NONE;
+    private ClassType currentClass = ClassType.NONE;
 
     public Resolver(Interpreter interpreter)
     {
@@ -81,7 +88,13 @@ public class Resolver
                 }
 
                 if (value != null)
+                {
+                    if (currentFunction == FunctionType.INITIALIZER)
+                    {
+                        Lox.Error(keyword, "Can't return a value from an initializer.");
+                    }
                     Resolve(value);
+                }
                 break;
 
             case Stmt.While(var condition, var body):
@@ -90,15 +103,27 @@ public class Resolver
                 break;
 
             case Stmt.Class(var name, var methods):
+                ClassType enclosingClass = currentClass;
+                currentClass = ClassType.CLASS;
+
                 Declare(name);
                 Define(name);
+
+                BeginScope();
+                _scopes[^1].Add("this", true);
 
                 foreach (Stmt.Function method in methods)
                 {
                     FunctionType declaration = FunctionType.METHOD;
+                    if (method.Name.GetLexeme().Equals("init"))
+                    {
+                        declaration = FunctionType.INITIALIZER;
+                    }
                     ResolveFunction(method.Params, method.Body, declaration);
                 }
 
+                EndScope();
+                currentClass = enclosingClass;
                 break;
 
             default:
@@ -157,6 +182,14 @@ public class Resolver
             case Expr.Set(var Object, _, var value):
                 Resolve(value);
                 Resolve(Object);
+                break;
+
+            case Expr.This(var keyword):
+                if (currentClass == ClassType.NONE)
+                {
+                    Lox.Error(keyword, "Can't use 'this' outside of a class");
+                }
+                ResolveLocal(expr, keyword);
                 break;
 
             default:
