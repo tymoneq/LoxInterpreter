@@ -19,7 +19,7 @@ public class MyEnvironment
 
     public void Define(string name, object? value)
     {
-        _values.Add(name, value);
+        _values[name] = value;
     }
 
     public object? Get(Token name)
