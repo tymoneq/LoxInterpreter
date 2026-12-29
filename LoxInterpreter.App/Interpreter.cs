@@ -6,8 +6,15 @@ namespace LoxInterpreter.App;
 public class Interpreter
 {
 
-    private static MyEnvironment _environment = new MyEnvironment();
+    public MyEnvironment Globals { get; } = new();
+    private MyEnvironment _environment;
 
+
+    public Interpreter()
+    {
+        _environment = Globals;
+        Globals.Define("clock", new Clock());
+    }
     public void Interpret(List<Stmt?> statements)
     {
         try
@@ -49,10 +56,34 @@ public class Interpreter
             case Stmt.While(var condition, var body):
                 ExecuteWhile(condition, body);
                 break;
+
+            case Stmt.Function(var name, var Params, var block):
+                ExecuteFunction(name, Params, block);
+                break;
+
+            case Stmt.Return(var keyword, var value):
+                ExecuteReturn(keyword, value);
+                break;
             default:
                 throw new InvalidOperationException("Unknown instruction");
         }
     }
+
+    private void ExecuteReturn(Token keyword, Expr? value)
+    {
+        object? funValue = null;
+        if (value != null)
+            funValue = Evaluate(value);
+
+        throw new Return(funValue);
+    }
+
+    private void ExecuteFunction(Token name, List<Token> Params, List<Stmt?> block)
+    {
+        LoxFunction function = new LoxFunction(new Stmt.Function(name, Params, block));
+        _environment.Define(name.GetLexeme(), function);
+    }
+
     private void ExecuteWhile(Expr condition, Stmt body)
     {
         while (IsTruthy(Evaluate(condition)))
@@ -73,7 +104,7 @@ public class Interpreter
         }
     }
 
-    private void ExecuteBlock(List<Stmt?> stmts, MyEnvironment environment)
+    public void ExecuteBlock(List<Stmt?> stmts, MyEnvironment environment)
     {
         MyEnvironment previous = _environment;
         try
@@ -178,6 +209,12 @@ public class Interpreter
         }
 
         ILoxCallable function = (ILoxCallable)callee;
+
+        if (arguments.Count != function.Arity())
+        {
+            throw new RuntimeError(paren, $"Expected {function.Arity()} arguments but got {arguments.Count}.");
+        }
+
         return function.Call(this, arguments);
 
     }

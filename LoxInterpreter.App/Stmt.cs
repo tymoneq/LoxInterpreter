@@ -8,4 +8,6 @@ public abstract record Stmt
     public sealed record Var(Token Name, Expr? Initializer) : Stmt;
     public sealed record Block(List<Stmt?> Statements) : Stmt;
     public sealed record While(Expr Condition, Stmt Body) : Stmt;
+    public sealed record Function(Token Name, List<Token> Params, List<Stmt?> Body) : Stmt;
+    public sealed record Return(Token Keyword, Expr? Value) : Stmt;
 }

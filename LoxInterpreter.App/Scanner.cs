@@ -143,7 +143,7 @@ public class Scanner
             return false;
 
         _current++;
-        return false;
+        return true;
     }
 
     private char Peek()

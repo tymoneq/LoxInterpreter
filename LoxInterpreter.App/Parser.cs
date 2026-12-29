@@ -27,18 +27,42 @@ public class Parser
     {
         try
         {
+            if (Match(TokenType.FUN))
+                return Function("function");
             if (Match(TokenType.VAR))
                 return VarDeclaration();
 
             return Statement();
         }
-        catch (ParseError error)
+        catch
         {
             Synchronize();
             return null;
         }
     }
-    private Stmt VarDeclaration()
+    private Stmt.Function Function(string kind)
+    {
+        Token name = Consume(TokenType.IDENTIFIER, $"Expect {kind} name.");
+        Consume(TokenType.LEFT_PAREN, $"Expect '(' after {kind} name.");
+        List<Token> parameters = new List<Token>();
+        if (!Check(TokenType.RIGHT_PAREN))
+        {
+            do
+            {
+                if (parameters.Count >= 255)
+                {
+                    Error(Peek(), "Can't have more than 255 parameters");
+                }
+                parameters.Add(Consume(TokenType.IDENTIFIER, "Expect parameter name."));
+            } while (Match(TokenType.COMMA));
+        }
+        Consume(TokenType.RIGHT_PAREN, "Expect ')' after parameters.");
+        Consume(TokenType.LEFT_BRACE, $"Expect '{{' before {kind} body");
+        List<Stmt?> body = Block();
+        return new Stmt.Function(name, parameters, body);
+    }
+
+    private Stmt.Var VarDeclaration()
     {
         Token name = Consume(TokenType.IDENTIFIER, "Expected variable name");
         Expr? initializer = null;
@@ -58,6 +82,9 @@ public class Parser
         if (Match(TokenType.PRINT))
             return PrintStatement();
 
+        if (Match(TokenType.RETURN))
+            return ReturnStatement();
+
         if (Match(TokenType.WHILE))
             return WhileStatement();
 
@@ -67,6 +94,18 @@ public class Parser
         if (Match(TokenType.LEFT_BRACE))
             return new Stmt.Block(Block());
         return ExpressionStatement();
+    }
+
+    private Stmt.Return ReturnStatement()
+    {
+        Token keyword = Previous();
+        Expr? value = null;
+        if (!Check(TokenType.SEMICOLON))
+        {
+            value = Expression();
+        }
+        Consume(TokenType.SEMICOLON, "Expect ';' after return value");
+        return new Stmt.Return(keyword, value);
     }
 
     private Stmt ForStatement()
@@ -123,7 +162,7 @@ public class Parser
 
     }
 
-    private Stmt WhileStatement()
+    private Stmt.While WhileStatement()
     {
         Consume(TokenType.LEFT_PAREN, "Expect '(' after 'while'.");
         Expr condition = Expression();
@@ -133,7 +172,7 @@ public class Parser
         return new Stmt.While(condition, body);
 
     }
-    private Stmt IfStatement()
+    private Stmt.If IfStatement()
     {
         Consume(TokenType.LEFT_PAREN, "Expect '(' after 'if'.");
         Expr condition = Expression();
@@ -158,13 +197,13 @@ public class Parser
         return statements;
     }
 
-    private Stmt PrintStatement()
+    private Stmt.Print PrintStatement()
     {
         Expr expr = Expression();
         Consume(TokenType.SEMICOLON, "Expected ';' after expression");
         return new Stmt.Print(expr);
     }
-    private Stmt ExpressionStatement()
+    private Stmt.Expression ExpressionStatement()
     {
         Expr expr = Expression();
         Consume(TokenType.SEMICOLON, "Expect ';' after expression.");
